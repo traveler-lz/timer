@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>复习计划与进度追踪</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --danger: #e63946;
+            --warning: #fca311;
+            --info: #7209b7;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        h1 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .save-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--success);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .save-status.show {
+            opacity: 1;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 180px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        /* 第一行：今日任务 */
+        .task-panel {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 第二行：复习进度和倒计时 */
+        .row-2-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 1100px) {
+            .row-2-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            height: 100%;
+            position: relative;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+        
+        /* 科目进度样式 */
+        .subject {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9ff;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .subject-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .subject-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .progress-container {
+            background: #e9ecef;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        
+        .progress-percent {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        /* 任务列表样式 */
+        .task-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .task-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .task-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .task-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 1.05rem;
+        }
+        
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+        
+        .task-delete {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            transition: all 0.2s ease;
+        }
+        
+        .task-delete:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        /* 倒计时样式 */
+        .countdown-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .countdown-card {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+        }
+        
+        .countdown-subject {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .countdown-time {
+            font-size: 2.5rem;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+        
+        .countdown-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .focus-btn {
+            background: var(--warning);
+            color: white;
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+        
+        .focus-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .focus-content {
+            background: #121212;
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+        
+        .focus-timer {
+            font-size: 5rem;
+            font-family: 'Courier New', monospace;
+            margin: 30px 0;
+            color: var(--success);
+        }
+        
+        .focus-subject {
+            font-size: 1.8rem;
+            color: var(--warning);
+            margin-bottom: 10px;
+        }
+        
+        .focus-time-label {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+        
+        .focus-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .focus-btn-lg {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-info {
+            background: var(--info);
+        }
+        
+        /* 自定义时间设置样式 */
+        .time-input-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .time-input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .time-input-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .time-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        
+        .time-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .time-hint {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        
+        /* 新布局样式 */
+        .task-panel .panel-header {
+            margin-bottom: 15px;
+        }
+        
+        .task-panel .task-list {
+            max-height: 250px;
+        }
+        
+        .countdowns-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .subject-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* 数据管理按钮 */
+        .data-management {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 导入导出模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            display: none;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .modal-body textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> 复习进度与倒计时管理</h1>
+            <div class="save-status" id="save-status">数据已保存</div>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="days-until">7</div>
+                    <div class="stat-label">距离最近考试</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="progress-total">42%</div>
+                    <div class="stat-label">总体复习进度</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="tasks-today">3/5</div>
+                    <div class="stat-label">今日任务完成</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="focus-time">25</div>
+                    <div class="stat-label">今日专注时间(分)</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <!-- 第一行：今日任务 -->
+            <div class="task-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><i class="fas fa-tasks"></i> 今日任务安排</h2>
+                    <button class="btn" id="clear-tasks"><i class="fas fa-trash"></i> 清空完成</button>
+                </div>
+                
+                <div class="task-input">
+                    <input type="text" id="new-task" placeholder="输入新的复习任务...">
+                    <button class="btn" id="add-task"><i class="fas fa-plus"></i> 添加</button>
+                </div>
+                
+                <ul class="task-list" id="tasks-container">
+                    <!-- 任务内容由JS动态生成 -->
+                </ul>
+                
+                <div class="empty-state" id="no-tasks">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>今日无任务安排</h3>
+                    <p>添加任务开始你的复习计划</p>
+                </div>
+            </div>
+            
+            <!-- 第二行：复习进度和倒计时 -->
+            <div class="row-2-container">
+                <!-- 左侧：科目进度 -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fas fa-book"></i> 科目复习进度</h2>
+                        <button class="btn" id="add-subject"><i class="fas fa-plus"></i> 添加科目</button>
+                    </div>
+                    
+                    <div class="subject-grid" id="subjects-container">
+                        <!-- 科目内容由JS动态生成 -->
+                    </div>
+                    
+                    <div class="empty-state" id="no-subjects">
+                        <i class="fas fa-book-open"></i>
+                        <h3>尚未添加复习科目</h3>
+                        <p>点击右上角按钮添加你的考试科目</p>
+                    </div>
+                    
+                    <div class="data-management">
+                        <button class="btn btn-sm btn-info" id="export-data"><i class="fas fa-download"></i> 导出数据</button>
+                        <button class="btn btn-sm btn-info" id="import-data"><i class="fas fa-upload"></i> 导入数据</button>
+                    </div>
+                </div>
+                
+                <!-- 右侧：考试倒计时 -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fas fa-clock"></i> 考试倒计时</h2>
+                        <button class="btn" id="focus-mode"><i class="fas fa-crosshairs"></i> 专注模式</button>
+                    </div>
+                    
+                    <div class="countdowns-grid" id="countdowns-container">
+                        <!-- 倒计时内容由JS动态生成 -->
+                    </div>
+                    
+                    <div class="empty-state" id="no-exams">
+                        <i class="fas fa-calendar-check"></i>
+                        <h3>近期无考试安排</h3>
+                        <p>添加考试科目后显示倒计时</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 专注模式弹窗 -->
+    <div class="focus-overlay" id="focus-overlay">
+        <div class="focus-content">
+            <h2><i class="fas fa-crosshairs"></i> 专注模式</h2>
+            <div class="focus-subject" id="focus-subject">高等数学</div>
+            <div class="focus-time-label" id="focus-time-label">自定义专注时间</div>
+            <div class="focus-timer" id="focus-timer">25:00</div>
+            
+            <div class="time-input-container">
+                <div class="time-input-label">设置专注时间（分钟）</div>
+                <div class="time-input-row">
+                    <input type="number" id="custom-time" class="time-input" placeholder="输入分钟数" min="5" max="180" value="25">
+                    <button class="btn btn-success" id="set-time"><i class="fas fa-check"></i> 应用</button>
+                </div>
+                <div class="time-hint">建议时间：25-60分钟（10-180分钟有效）</div>
+                <div class="error-message" id="time-error">请输入10-180之间的整数</div>
+            </div>
+            
+            <div class="focus-controls">
+                <button class="btn btn-secondary focus-btn-lg" id="pause-focus"><i class="fas fa-pause"></i> 暂停</button>
+                <button class="btn btn-danger focus-btn-lg" id="stop-focus"><i class="fas fa-stop"></i> 结束</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导入导出模态框 -->
+    <div class="modal-overlay" id="data-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">数据管理</h3>
+                <button class="close-modal" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="data-textarea" placeholder="在这里粘贴数据..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-modal">取消</button>
+                <button class="btn btn-success" id="confirm-modal">确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 数据结构
+        let appData = {
+            subjects: [],
+            tasks: [],
+            stats: {
+                focusTime: 0
+            },
+            settings: {
+                focusTime: 25
+            }
+        };
+        
+        // DOM元素
+        const subjectsContainer = document.getElementById('subjects-container');
+        const noSubjects = document.getElementById('no-subjects');
+        const tasksContainer = document.getElementById('tasks-container');
+        const noTasks = document.getElementById('no-tasks');
+        const countdownsContainer = document.getElementById('countdowns-container');
+        const noExams = document.getElementById('no-exams');
+        const newTaskInput = document.getElementById('new-task');
+        const addTaskBtn = document.getElementById('add-task');
+        const addSubjectBtn = document.getElementById('add-subject');
+        const clearTasksBtn = document.getElementById('clear-tasks');
+        const focusModeBtn = document.getElementById('focus-mode');
+        const focusOverlay = document.getElementById('focus-overlay');
+        const focusTimer = document.getElementById('focus-timer');
+        const focusSubject = document.getElementById('focus-subject');
+        const focusTimeLabel = document.getElementById('focus-time-label');
+        const pauseFocusBtn = document.getElementById('pause-focus');
+        const stopFocusBtn = document.getElementById('stop-focus');
+        const daysUntil = document.getElementById('days-until');
+        const progressTotal = document.getElementById('progress-total');
+        const tasksToday = document.getElementById('tasks-today');
+        const focusTime = document.getElementById('focus-time');
+        const customTimeInput = document.getElementById('custom-time');
+        const setTimeBtn = document.getElementById('set-time');
+        const timeError = document.getElementById('time-error');
+        const saveStatus = document.getElementById('save-status');
+        const exportBtn = document.getElementById('export-data');
+        const importBtn = document.getElementById('import-data');
+        const dataModal = document.getElementById('data-modal');
+        const dataTextarea = document.getElementById('data-textarea');
+        const modalTitle = document.getElementById('modal-title');
+        const closeModal = document.getElementById('close-modal');
+        const cancelModal = document.getElementById('cancel-modal');
+        const confirmModal = document.getElementById('confirm-modal');
+        
+        // 当前操作模式 (export 或 import)
+        let currentDataMode = '';
+        
+        // 初始化
+        function init() {
+            loadData();
+            renderSubjects();
+            renderTasks();
+            renderCountdowns();
+            updateStats();
+            
+            // 开始倒计时更新
+            setInterval(updateCountdowns, 1000);
+        }
+        
+        // 加载数据
+        function loadData() {
+            const savedData = localStorage.getItem('studyPlannerData');
+            if (savedData) {
+                try {
+                    appData = JSON.parse(savedData);
+                    customTimeInput.value = appData.settings.focusTime;
+                    showSaveStatus('数据已加载');
+                } catch (e) {
+                    console.error('解析保存数据失败:', e);
+                    initDefaultData();
+                    showSaveStatus('使用默认数据');
+                }
+            } else {
+                initDefaultData();
+            }
+        }
+        
+        // 初始化默认数据
+        function initDefaultData() {
+            appData = {
+                subjects: [
+                    { id: 1, name: "高等数学", examDate: getFutureDate(7), progress: 35 },
+                    { id: 2, name: "大学英语", examDate: getFutureDate(9), progress: 50 },
+                    { id: 3, name: "计算机科学", examDate: getFutureDate(12), progress: 20 },
+                    { id: 4, name: "大学物理", examDate: getFutureDate(15), progress: 65 }
+                ],
+                tasks: [
+                    { id: 1, text: "复习高数第三章导数应用", completed: false },
+                    { id: 2, text: "完成英语阅读练习2篇", completed: true },
+                    { id: 3, text: "计算机科学实验报告", completed: false },
+                    { id: 4, text: "物理电磁学习题10道", completed: false }
+                ],
+                stats: {
+                    focusTime: 25
+                },
+                settings: {
+                    focusTime: 25
+                }
+            };
+        }
+        
+        // 保存数据
+        function saveData() {
+            localStorage.setItem('studyPlannerData', JSON.stringify(appData));
+            showSaveStatus('数据已保存');
+        }
+        
+        // 显示保存状态
+        function showSaveStatus(message) {
+            saveStatus.textContent = message;
+            saveStatus.classList.add('show');
+            
+            setTimeout(() => {
+                saveStatus.classList.remove('show');
+            }, 2000);
+        }
+        
+        // 获取未来日期
+        function getFutureDate(days) {
+            const date = new Date();
+            date.setDate(date.getDate() + days);
+            date.setHours(9, 0, 0, 0); // 设置为上午9点
+            return date.toISOString();
+        }
+        
+        // 渲染科目
+        function renderSubjects() {
+            if (appData.subjects.length === 0) {
+                noSubjects.style.display = 'block';
+                subjectsContainer.innerHTML = '';
+                return;
+            }
+            
+            noSubjects.style.display = 'none';
+            subjectsContainer.innerHTML = '';
+            
+            appData.subjects.forEach(subject => {
+                const subjectEl = document.createElement('div');
+                subjectEl.className = 'subject';
+                subjectEl.innerHTML = `
+                    <div class="subject-header">
+                        <div class="subject-name">${subject.name}</div>
+                        <div class="subject-date">考试时间: ${formatDate(subject.examDate)}</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" style="width: ${subject.progress}%"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span>复习进度</span>
+                        <span class="progress-percent">${subject.progress}%</span>
+                    </div>
+                    <div class="subject-controls" style="margin-top: 10px; display: flex; gap: 10px;">
+                        <button class="btn" onclick="editProgress(${subject.id}, 5)">+5%</button>
+                        <button class="btn" onclick="editProgress(${subject.id}, -5)">-5%</button>
+                        <button class="btn" style="background: #6c757d" onclick="editSubject(${subject.id})">编辑</button>
+                        <button class="btn" style="background: var(--danger)" onclick="deleteSubject(${subject.id})">删除</button>
+                    </div>
+                `;
+                subjectsContainer.appendChild(subjectEl);
+            });
+            
+            saveData();
+        }
+        
+        // 渲染任务
+        function renderTasks() {
+            if (appData.tasks.length === 0) {
+                noTasks.style.display = 'block';
+                tasksContainer.innerHTML = '';
+                return;
+            }
+            
+            const incompleteTasks = appData.tasks.filter(task => !task.completed);
+            const completedTasks = appData.tasks.filter(task => task.completed);
+            
+            if (incompleteTasks.length === 0 && completedTasks.length === 0) {
+                noTasks.style.display = 'block';
+                tasksContainer.innerHTML = '';
+                return;
+            }
+            
+            noTasks.style.display = 'none';
+            tasksContainer.innerHTML = '';
+            
+            // 未完成任务
+            incompleteTasks.forEach(task => {
+                const taskEl = document.createElement('li');
+                taskEl.className = 'task-item';
+                taskEl.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" onchange="toggleTask(${task.id})">
+                    <div class="task-text">${task.text}</div>
+                    <button class="task-delete" onclick="deleteTask(${task.id})"><i class="fas fa-trash"></i></button>
+                `;
+                tasksContainer.appendChild(taskEl);
+            });
+            
+            // 已完成任务
+            if (completedTasks.length > 0) {
+                const completedHeader = document.createElement('li');
+                completedHeader.className = 'task-item';
+                completedHeader.style.background = '#f0f8ff';
+                completedHeader.innerHTML = `<div style="color: var(--success); font-weight: bold; width: 100%; text-align: center;">已完成任务</div>`;
+                tasksContainer.appendChild(completedHeader);
+                
+                completedTasks.forEach(task => {
+                    const taskEl = document.createElement('li');
+                    taskEl.className = 'task-item';
+                    taskEl.innerHTML = `
+                        <input type="checkbox" class="task-checkbox" checked onchange="toggleTask(${task.id})">
+                        <div class="task-text completed">${task.text}</div>
+                        <button class="task-delete" onclick="deleteTask(${task.id})"><i class="fas fa-trash"></i></button>
+                    `;
+                    tasksContainer.appendChild(taskEl);
+                });
+            }
+            
+            saveData();
+        }
+        
+        // 渲染倒计时
+        function renderCountdowns() {
+            if (appData.subjects.length === 0) {
+                noExams.style.display = 'block';
+                countdownsContainer.innerHTML = '';
+                return;
+            }
+            
+            noExams.style.display = 'none';
+            countdownsContainer.innerHTML = '';
+            
+            // 按考试日期排序
+            const sortedSubjects = [...appData.subjects].sort((a, b) => 
+                new Date(a.examDate) - new Date(b.examDate)
+            );
+            
+            sortedSubjects.forEach(subject => {
+                const countdownEl = document.createElement('div');
+                countdownEl.className = 'countdown-card';
+                countdownEl.innerHTML = `
+                    <div class="countdown-subject">${subject.name}</div>
+                    <div class="countdown-time" id="countdown-${subject.id}">计算中...</div>
+                    <div class="countdown-label">
+                        <span>考试时间: ${formatDate(subject.examDate)}</span>
+                        <span>复习进度: ${subject.progress}%</span>
+                    </div>
+                `;
+                countdownsContainer.appendChild(countdownEl);
+            });
+            
+            // 添加专注模式按钮
+            const focusBtn = document.createElement('button');
+            focusBtn.className = 'btn focus-btn';
+            focusBtn.innerHTML = `<i class="fas fa-crosshairs"></i> 进入专注模式 (${appData.settings.focusTime}分钟)`;
+            focusBtn.onclick = startFocusMode;
+            countdownsContainer.appendChild(focusBtn);
+            
+            // 初始更新
+            updateCountdowns();
+        }
+        
+        // 更新倒计时
+        function updateCountdowns() {
+            appData.subjects.forEach(subject => {
+                const countdownEl = document.getElementById(`countdown-${subject.id}`);
+                if (countdownEl) {
+                    countdownEl.textContent = formatCountdown(subject.examDate);
+                }
+            });
+        }
+        
+        // 更新统计数据
+        function updateStats() {
+            // 计算距离最近考试的天数
+            if (appData.subjects.length > 0) {
+                const now = new Date();
+                const sortedDates = appData.subjects.map(s => new Date(s.examDate)).sort((a, b) => a - b);
+                const closestDate = sortedDates.find(date => date > now);
+                
+                if (closestDate) {
+                    const diffTime = closestDate - now;
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    daysUntil.textContent = diffDays;
+                } else {
+                    daysUntil.textContent = '0';
+                }
+            } else {
+                daysUntil.textContent = '0';
+            }
+            
+            // 计算总体复习进度
+            if (appData.subjects.length > 0) {
+                const totalProgress = appData.subjects.reduce((sum, subject) => sum + subject.progress, 0) / appData.subjects.length;
+                progressTotal.textContent = `${Math.round(totalProgress)}%`;
+            } else {
+                progressTotal.textContent = '0%';
+            }
+            
+            // 计算今日任务完成情况
+            const completedTasks = appData.tasks.filter(task => task.completed).length;
+            const totalTasks = appData.tasks.length;
+            tasksToday.textContent = `${completedTasks}/${totalTasks}`;
+            
+            // 更新专注时间
+            focusTime.textContent = appData.stats.focusTime;
+        }
+        
+        // 添加任务
+        function addTask() {
+            const text = newTaskInput.value.trim();
+            if (text) {
+                appData.tasks.push({
+                    id: Date.now(),
+                    text: text,
+                    completed: false
+                });
+                newTaskInput.value = '';
+                renderTasks();
+                updateStats();
+            }
+        }
+        
+        // 切换任务状态
+        function toggleTask(id) {
+            const task = appData.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+                updateStats();
+            }
+        }
+        
+        // 删除任务
+        function deleteTask(id) {
+            appData.tasks = appData.tasks.filter(task => task.id !== id);
+            renderTasks();
+            updateStats();
+        }
+        
+        // 清空已完成任务
+        function clearCompletedTasks() {
+            appData.tasks = appData.tasks.filter(task => !task.completed);
+            renderTasks();
+            updateStats();
+        }
+        
+        // 编辑科目进度
+        function editProgress(id, amount) {
+            const subject = appData.subjects.find(s => s.id === id);
+            if (subject) {
+                subject.progress = Math.max(0, Math.min(100, subject.progress + amount));
+                renderSubjects();
+                renderCountdowns();
+                updateStats();
+            }
+        }
+        
+        // 删除科目
+        function deleteSubject(id) {
+            appData.subjects = appData.subjects.filter(subject => subject.id !== id);
+            renderSubjects();
+            renderCountdowns();
+            updateStats();
+        }
+        
+        // 添加科目
+        function addSubject() {
+            const name = prompt("请输入科目名称:");
+            if (name) {
+                const examDate = prompt("请输入考试日期和时间 (YYYY-MM-DDTHH:MM):", getFutureDate(7).substring(0, 16));
+                
+                appData.subjects.push({
+                    id: Date.now(),
+                    name: name,
+                    examDate: examDate ? examDate + ":00" : getFutureDate(7),
+                    progress: 0
+                });
+                
+                renderSubjects();
+                renderCountdowns();
+                updateStats();
+            }
+        }
+        
+        // 编辑科目
+        function editSubject(id) {
+            const subject = appData.subjects.find(s => s.id === id);
+            if (subject) {
+                const newName = prompt("修改科目名称:", subject.name);
+                if (newName !== null) subject.name = newName;
+                
+                const newDate = prompt("修改考试日期和时间 (YYYY-MM-DDTHH:MM):", 
+                    subject.examDate.substring(0, 16));
+                if (newDate !== null) subject.examDate = newDate + ":00";
+                
+                const newProgress = prompt("修改复习进度 (0-100):", subject.progress);
+                if (newProgress !== null) subject.progress = parseInt(newProgress) || 0;
+                
+                renderSubjects();
+                renderCountdowns();
+                updateStats();
+            }
+        }
+        
+        // 开始专注模式
+        function startFocusMode() {
+            // 选择一个复习科目
+            const subjectNames = appData.subjects.map(s => s.name);
+            if (subjectNames.length === 0) {
+                alert("请先添加考试科目！");
+                return;
+            }
+            
+            const selectedSubject = prompt("选择专注的科目:\n" + subjectNames.join("\n"));
+            
+            if (selectedSubject && subjectNames.includes(selectedSubject)) {
+                focusSubject.textContent = selectedSubject;
+                focusOverlay.style.display = 'flex';
+                
+                // 使用用户设置的时间
+                startFocusTimer(appData.settings.focusTime * 60);
+                
+                // 更新标签显示
+                focusTimeLabel.textContent = `专注时间: ${appData.settings.focusTime}分钟`;
+            }
+        }
+        
+        // 设置专注时间
+        function setFocusTime() {
+            const minutes = parseInt(customTimeInput.value);
+            
+            // 验证输入
+            if (isNaN(minutes) || minutes < 10 || minutes > 180) {
+                timeError.style.display = 'block';
+                return;
+            }
+            
+            timeError.style.display = 'none';
+            
+            // 更新用户设置
+            appData.settings.focusTime = minutes;
+            saveData();
+            
+            // 更新专注模式按钮文本
+            const focusBtn = document.querySelector('.focus-btn');
+            if (focusBtn) {
+                focusBtn.innerHTML = `<i class="fas fa-crosshairs"></i> 进入专注模式 (${minutes}分钟)`;
+            }
+            
+            // 更新标签显示
+            focusTimeLabel.textContent = `专注时间: ${minutes}分钟`;
+            
+            // 如果专注模式已启动，重新开始计时
+            if (focusOverlay.style.display === 'flex') {
+                startFocusTimer(minutes * 60);
+            }
+        }
+        
+        // 专注模式计时器
+        let focusInterval;
+        let focusSecondsLeft;
+        
+        function startFocusTimer(seconds) {
+            clearInterval(focusInterval);
+            focusSecondsLeft = seconds;
+            updateFocusTimer();
+            
+            focusInterval = setInterval(() => {
+                focusSecondsLeft--;
+                updateFocusTimer();
+                
+                if (focusSecondsLeft <= 0) {
+                    clearInterval(focusInterval);
+                    alert("专注时间结束！休息5分钟吧");
+                    focusOverlay.style.display = 'none';
+                    
+                    // 更新今日专注时间统计
+                    const minutesCompleted = Math.floor(seconds / 60);
+                    appData.stats.focusTime += minutesCompleted;
+                    saveData();
+                    updateStats();
+                }
+            }, 1000);
+        }
+        
+        function updateFocusTimer() {
+            const minutes = Math.floor(focusSecondsLeft / 60);
+            const seconds = focusSecondsLeft % 60;
+            focusTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 暂停专注模式
+        function pauseFocus() {
+            clearInterval(focusInterval);
+            pauseFocusBtn.innerHTML = '<i class="fas fa-play"></i> 继续';
+            pauseFocusBtn.onclick = resumeFocus;
+        }
+        
+        // 继续专注模式
+        function resumeFocus() {
+            startFocusTimer(focusSecondsLeft);
+            pauseFocusBtn.innerHTML = '<i class="fas fa-pause"></i> 暂停';
+            pauseFocusBtn.onclick = pauseFocus;
+        }
+        
+        // 停止专注模式
+        function stopFocus() {
+            clearInterval(focusInterval);
+            focusOverlay.style.display = 'none';
+        }
+        
+        // 导出数据
+        function exportData() {
+            dataTextarea.value = JSON.stringify(appData, null, 2);
+            modalTitle.textContent = "导出数据";
+            currentDataMode = 'export';
+            dataModal.style.display = 'flex';
+        }
+        
+        // 导入数据
+        function importData() {
+            dataTextarea.value = '';
+            modalTitle.textContent = "导入数据";
+            currentDataMode = 'import';
+            dataModal.style.display = 'flex';
+        }
+        
+        // 确认数据操作
+        function confirmDataAction() {
+            if (currentDataMode === 'export') {
+                // 选择导出的文本
+                dataTextarea.select();
+                document.execCommand('copy');
+                showSaveStatus('数据已复制到剪贴板');
+            } else if (currentDataMode === 'import') {
+                try {
+                    const newData = JSON.parse(dataTextarea.value);
+                    appData = newData;
+                    saveData();
+                    renderSubjects();
+                    renderTasks();
+                    renderCountdowns();
+                    updateStats();
+                    showSaveStatus('数据导入成功');
+                } catch (e) {
+                    alert('导入的数据格式不正确！');
+                    console.error(e);
+                }
+            }
+            
+            dataModal.style.display = 'none';
+        }
+        
+        // 辅助函数：格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        // 辅助函数：格式化倒计时
+        function formatCountdown(dateString) {
+            const now = new Date();
+            const examDate = new Date(dateString);
+            const diff = examDate - now;
+            
+            if (diff <= 0) return "考试已结束";
+            
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            return `${days}天 ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 事件监听器
+        addTaskBtn.addEventListener('click', addTask);
+        newTaskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+        addSubjectBtn.addEventListener('click', addSubject);
+        clearTasksBtn.addEventListener('click', clearCompletedTasks);
+        focusModeBtn.addEventListener('click', startFocusMode);
+        pauseFocusBtn.addEventListener('click', pauseFocus);
+        stopFocusBtn.addEventListener('click', stopFocus);
+        setTimeBtn.addEventListener('click', setFocusTime);
+        customTimeInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') setFocusTime();
+        });
+        exportBtn.addEventListener('click', exportData);
+        importBtn.addEventListener('click', importData);
+        closeModal.addEventListener('click', () => dataModal.style.display = 'none');
+        cancelModal.addEventListener('click', () => dataModal.style.display = 'none');
+        confirmModal.addEventListener('click', confirmDataAction);
+        
+        // 初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
